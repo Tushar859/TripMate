@@ -1,0 +1,24 @@
+# Visits the live demo through the day so Render doesn't put it to sleep (free services sleep
+# after 15 minutes without traffic, and the next visitor waits about a minute).
+# Daytime only: a free Render workspace gets 750 hours a month, shared by all its services,
+# and they are all suspended if the hours run out. This schedule uses about 300.
+name: Keep demo awake
+
+on:
+  schedule:
+    - cron: "3-59/10 4-14 * * 1-6" # Every 10 minutes, 9:33 AM to 8:23 PM IST, Monday to Saturday.
+  workflow_dispatch: # Adds a "Run workflow" button on the Actions tab for a manual visit.
+
+permissions: {}
+
+jobs:
+  visit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Open the health check (and wait for the app if it is asleep)
+        run: |
+          curl --fail --silent --show-error --max-time 120 \
+            --retry 3 --retry-delay 10 --retry-all-errors \
+            https://tripmate-y2yx.onrender.com/health
